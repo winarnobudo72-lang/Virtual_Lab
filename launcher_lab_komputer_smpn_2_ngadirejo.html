@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Datang - Laboratorium Komputer SMP Negeri 2 Ngadirejo</title>
+    <style>
+        /* ==========================================================================
+           RESET & VARIABEL TEMA (OFFLINE-READY SYSTEM FONTS & DESIGN TOKENS)
+           ========================================================================== */
+        :root {
+            --bg-dark: #060b19;
+            --bg-surface: rgba(15, 23, 42, 0.72);
+            --bg-card: rgba(30, 41, 59, 0.55);
+            --bg-card-hover: rgba(30, 41, 59, 0.88);
+            --border-glass: rgba(148, 163, 184, 0.18);
+            --border-highlight: rgba(56, 189, 248, 0.5);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-indigo: #818cf8;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #fb7185;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow-glow: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* ==========================================================================
+           LATAR BELAKANG TEKNOLOGI ANIMASI (CANVAS & GRID OVERLAY)
+           ========================================================================== */
+        #tech-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.14), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(129, 140, 248, 0.14), transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           TOP BAR (STATUS LAB, JAM REAL-TIME, FULLSCREEN & PENGATURAN)
+           ========================================================================== */
+        .top-bar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 32px;
+            background: rgba(6, 11, 25, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-glass);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .lab-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--accent-emerald);
+            letter-spacing: 0.3px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-emerald);
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.25); }
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .clock-widget {
+            text-align: right;
+            padding-right: 12px;
+            border-right: 1px solid var(--border-glass);
+        }
+
+        .clock-time {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 1px;
+        }
+
+        .clock-date {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .icon-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ==========================================================================
+           KONTEN UTAMA & HEADER SELAMAT DATANG
+           ========================================================================== */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1240px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 28px 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-header {
+            text-align: center;
+            margin-bottom: 42px;
+            animation: fadeSlideDown 0.8s ease-out;
+        }
+
+        @keyframes fadeSlideDown {
+            from { opacity: 0; transform: translateY(-22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .school-emblem {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.25));
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 32px rgba(56, 189, 248, 0.2);
+        }
+
+        .hero-subtitle-top {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3.5px;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+        }
+
+        .hero-title {
+            font-size: clamp(1.75rem, 3.6vw, 3.15rem);
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #cbd5e1, #7dd3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .hero-school {
+            font-size: clamp(1.15rem, 2.2vw, 1.75rem);
+            font-weight: 700;
+            color: var(--accent-amber);
+            letter-spacing: 1.5px;
+            text-shadow: 0 2px 15px rgba(251, 191, 36, 0.25);
+        }
+
+        .hero-instruction {
+            margin-top: 14px;
+            font-size: 0.98rem;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================================================
+           GRID 4 MENU UTAMA (INTERNET, OFFICE, APLIKASI, ASSESMEN)
+           ========================================================================== */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            width: 100%;
+            animation: fadeSlideUp 0.9s ease-out;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(26px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .menu-card {
+            position: relative;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: var(--shadow-glow);
+            overflow: hidden;
+        }
+
+        .menu-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--card-accent, var(--accent-blue));
+            opacity: 0.75;
+            transition: height 0.3s ease, opacity 0.3s ease;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: var(--bg-card-hover);
+            border-color: var(--card-accent, var(--accent-blue));
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 28px var(--card-glow, rgba(56, 189, 248, 0.25));
+        }
+
+        .menu-card:hover::before {
+            height: 6px;
+            opacity: 1;
+        }
+
+        .menu-card:active {
+            transform: translateY(-4px) scale(0.99);
+        }
+
+        /* Tema Warna Tiap Kartu */
+        .card-internet {
+            --card-accent: #38bdf8;
+            --card-glow: rgba(56, 189, 248, 0.3);
+            --icon-bg: rgba(56, 189, 248, 0.15);
+        }
+
+        .card-office {
+            --card-accent: #fb923c;
+            --card-glow: rgba(251, 146, 60, 0.3);
+            --icon-bg: rgba(251, 146, 60, 0.15);
+        }
+
+        .card-aplikasi {
+            --card-accent: #34d399;
+            --card-glow: rgba(52, 211, 153, 0.3);
+            --icon-bg: rgba(52, 211, 153, 0.15);
+        }
+
+        .card-assesmen {
+            --card-accent: #c084fc;
+            --card-glow: rgba(192, 132, 252, 0.3);
+            --icon-bg: rgba(192, 132, 252, 0.15);
+        }
+
+        .card-icon-wrapper {
+            width: 84px;
+            height: 84px;
+            border-radius: 24px;
+            background: var(--icon-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+            transition: transform 0.35s ease;
+        }
+
+        .menu-card:hover .card-icon-wrapper {
+            transform: scale(1.1) rotate(-3deg);
+        }
+
+        .card-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .card-action-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--card-accent);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s ease;
+        }
+
+        .menu-card:hover .card-action-pill {
+            background: var(--card-accent);
+            color: #060b19;
+        }
+
+        /* ==========================================================================
+           FOOTER RESMI
+           ========================================================================== */
+        .footer {
+            position: relative;
+            z-index: 10;
+            padding: 16px 32px;
+            background: rgba(6, 11, 25, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-author {
+            color: var(--text-primary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-author span {
+            color: var(--accent-blue);
+        }
+
+        /* ==========================================================================
+           MODAL DIALOG SYSTEM (INTERAKTIF & SUB-MENU)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-box {
+            background: #0f172a;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 680px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.93) translateY(15px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px 26px;
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: #0f172a;
+            z-index: 2;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(244, 63, 94, 0.2);
+            color: var(--accent-rose);
+        }
+
+        .modal-body {
+            padding: 24px 26px;
+        }
+
+        .sub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .sub-item-btn {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            color: var(--text-primary);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .sub-item-btn:hover {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: var(--accent-blue);
+            transform: translateY(-4px);
+        }
+
+        .sub-item-title {
+            font-weight: 700;
+            font-size: 1.02rem;
+        }
+
+        .sub-item-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+        }
+
+        .delete-app-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(244, 63, 94, 0.2);
+            color: var(--accent-rose);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .delete-app-badge:hover {
+            background: var(--accent-rose);
+            color: #fff;
+        }
+
+        /* Form Kustomisasi & Pengaturan Guru */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            font-family: var(--font-sans);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #fff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.16);
+            color: var(--accent-rose);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            padding: 11px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-danger:hover {
+            background: rgba(244, 63, 94, 0.28);
+        }
+
+        .info-banner {
+            background: rgba(56, 189, 248, 0.1);
+            border-left: 4px solid var(--accent-blue);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border-glass);
+            margin: 20px 0;
+        }
+
+        /* Toast Notification (Pengganti alert()) */
+        .toast-container {
+            position: fixed;
+            bottom: 76px;
+            right: 24px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #1e293b;
+            border-left: 4px solid var(--accent-emerald);
+            color: var(--text-primary);
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+            font-size: 0.9rem;
+            font-weight: 500;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ==========================================================================
+           RESPONSIVE BREAKPOINTS
+           ========================================================================== */
+        @media (max-width: 1024px) {
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .top-bar {
+                padding: 14px 16px;
+                justify-content: center;
+            }
+            .clock-widget {
+                border-right: none;
+                text-align: center;
+                padding-right: 0;
+            }
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .menu-card {
+                padding: 24px 18px;
+            }
+            .footer {
+                justify-content: center;
+                text-align: center;
+                padding: 14px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Latar Belakang Partikel Jaringan Teknologi -->
+    <canvas id="tech-canvas"></canvas>
+    <div class="bg-grid-overlay"></div>
+
+    <!-- Top Bar: Status Lab, Jam Digital & Kontrol Fullscreen -->
+    <header class="top-bar">
+        <div class="lab-badge">
+            <span class="status-dot"></span>
+            <span>SISTEM LABORATORIUM KOMPUTER SIAP</span>
+        </div>
+
+        <div class="top-controls">
+            <div class="clock-widget">
+                <div class="clock-time" id="clock-time">00:00:00</div>
+                <div class="clock-date" id="clock-date">Memuat tanggal...</div>
+            </div>
+
+            <button class="icon-btn" id="btn-fullscreen" title="Mode Layar Penuh (F11)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
+                <span id="fullscreen-label">Layar Penuh</span>
+            </button>
+
+            <button class="icon-btn" id="btn-settings" title="Pengaturan Launcher Guru">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Konten Utama Launcher -->
+    <main class="main-container">
+        <section class="hero-header">
+            <div class="school-emblem">
+                <!-- Ikon Komputer & Pendidikan SVG -->
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                    <path d="M7 9l3 3-3 3"/>
+                    <line x1="13" y1="15" x2="17" y2="15"/>
+                </svg>
+            </div>
+            <div class="hero-subtitle-top">PORTAL STARTUP KOMPUTER SISWA</div>
+            <h1 class="hero-title">SELAMAT DATANG DI LABORATORIUM KOMPUTER</h1>
+            <h2 class="hero-school">SMP NEGERI 2 NGADIREJO</h2>
+            <p class="hero-instruction">Silakan pilih menu layanan pembelajaran di bawah ini untuk memulai aktivitas praktik Anda.</p>
+        </section>
+
+        <!-- Grid 4 Kartu Menu Utama -->
+        <section class="menu-grid" aria-label="Menu Utama Laboratorium">
+            <!-- 1. MENU INTERNET (GOOGLE CHROME) -->
+            <div class="menu-card card-internet" role="button" tabindex="0" onclick="openInternetMenu()" onkeydown="handleCardKey(event, openInternetMenu)">
+                <div class="card-icon-wrapper">
+                    <!-- Ikon Chrome / Globe SVG -->
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <line x1="21.17" y1="8" x2="12" y2="8"/>
+                        <line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+                        <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+                    </svg>
+                </div>
+                <h3 class="card-title">Internet</h3>
+                <p class="card-desc">Buka peramban Google Chrome, mesin pencari edukasi, dan portal sumber belajar daring.</p>
+                <span class="card-action-pill">Buka Google Chrome &rarr;</span>
+            </div>
+
+            <!-- 2. MENU MICROSOFT OFFICE -->
+            <div class="menu-card card-office" role="button" tabindex="0" onclick="openOfficeModal()" onkeydown="handleCardKey(event, openOfficeModal)">
+                <div class="card-icon-wrapper">
+                    <!-- Ikon Dokumen & Perkantoran SVG -->
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <h3 class="card-title">Microsoft Office</h3>
+                <p class="card-desc">Akses cepat aplikasi pengolah kata (Word), pengolah angka (Excel), dan presentasi (PowerPoint).</p>
+                <span class="card-action-pill">Pilih Aplikasi Office &rarr;</span>
+            </div>
+
+            <!-- 3. MENU APLIKASI INFORMATIKA -->
+            <div class="menu-card card-aplikasi" role="button" tabindex="0" onclick="openAplikasiModal()" onkeydown="handleCardKey(event, openAplikasiModal)">
+                <div class="card-icon-wrapper">
+                    <!-- Ikon Aplikasi & Pemrograman SVG -->
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    </svg>
+                </div>
+                <h3 class="card-title">Aplikasi</h3>
+                <p class="card-desc">Perangkat lunak praktik Informatika, pemrograman visual blok, simulasi, dan utilitas lab.</p>
+                <span class="card-action-pill">Daftar Aplikasi &rarr;</span>
+            </div>
+
+            <!-- 4. MENU ASSESMEN / UJIAN -->
+            <div class="menu-card card-assesmen" role="button" tabindex="0" onclick="openAssesmenModal()" onkeydown="handleCardKey(event, openAssesmenModal)">
+                <div class="card-icon-wrapper">
+                    <!-- Ikon Clipboard Ujian / Assesmen SVG -->
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4"/>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                </div>
+                <h3 class="card-title">Assesmen</h3>
+                <p class="card-desc">Portal evaluasi pembelajaran, Ujian Berbasis Komputer (CBT), kuis interaktif, dan tugas.</p>
+                <span class="card-action-pill">Mulai Assesmen &rarr;</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Kredit Resmi -->
+    <footer class="footer">
+        <div class="footer-author">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            Oleh : <span>Budi Winarno, S.Kom.</span>
+        </div>
+        <div>Laboratorium Komputer &bull; SMP Negeri 2 Ngadirejo</div>
+    </footer>
+
+    <!-- ==========================================================================
+         MODAL DIALOG DINAMIS
+         ========================================================================== -->
+    <div class="modal-backdrop" id="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-box" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">Judul Menu</div>
+                <button class="modal-close" onclick="closeModal()" title="Tutup (Esc)">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Konten modal dirender via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        /* ==========================================================================
+           KONFIGURASI DEFAULT & PENYIMPANAN LOKAL (LOCALSTORAGE)
+           ========================================================================== */
+        const STORAGE_KEY = 'smpn2_ngadirejo_lab_launcher_v1';
+
+        const DEFAULT_CONFIG = {
+            chromeUrl: 'https://www.google.com',
+            portalBelajarUrl: 'https://rumah.belajar.kemdikbud.go.id',
+            apps: [
+                { id: 'app-1', name: 'Scratch Offline / Web', desc: 'Pemrograman Visual Blok', url: 'https://scratch.mit.edu/projects/editor/' },
+                { id: 'app-2', name: 'Blockly Games', desc: 'Logika Algoritma Dasar', url: 'https://blockly.games/' },
+                { id: 'app-3', name: 'Kalkulator Windows', desc: 'Alat Hitung Sistem', url: 'ms-calculator:' },
+                { id: 'app-4', name: 'Paint / Menggambar', desc: 'Aplikasi Grafis Dasar', url: 'ms-paint:' }
+            ],
+            assesmens: [
+                { id: 'asm-1', name: 'CBT / Ujian Sekolah Lokal', desc: 'Server Ujian Lab Komputer', url: 'http://192.168.1.200' },
+                { id: 'asm-2', name: 'Google Forms Assesmen', desc: 'Lembar Evaluasi Daring', url: 'https://docs.google.com/forms' },
+                { id: 'asm-3', name: 'Quizizz Join', desc: 'Kuis Interaktif Kelas', url: 'https://quizizz.com/join' }
+            ]
+        };
+
+        let labConfig = loadConfig();
+
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn('Gagal membaca konfigurasi lokal:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+
+        function saveConfig() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(labConfig));
+            } catch (e) {
+                showToast('Gagal menyimpan pengaturan ke browser.');
+            }
+        }
+
+        /* ==========================================================================
+           JAM DIGITAL & TANGGAL REAL-TIME (BAHASA INDONESIA)
+           ========================================================================== */
+        function updateClock() {
+            const now = new Date();
+            const jam = String(now.getHours()).padStart(2, '0');
+            const menit = String(now.getMinutes()).padStart(2, '0');
+            const detik = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock-time').textContent = `${jam}:${menit}:${detik} WIB`;
+
+            const opsiTanggal = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            };
+            document.getElementById('clock-date').textContent = now.toLocaleDateString('id-ID', opsiTanggal);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        /* ==========================================================================
+           KONTROL MODE FULLSCREEN (LAYAR PENUH)
+           ========================================================================== */
+        const btnFullscreen = document.getElementById('btn-fullscreen');
+        const fullscreenLabel = document.getElementById('fullscreen-label');
+
+        btnFullscreen.addEventListener('click', toggleFullscreen);
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {
+                    showToast('Tekan tombol F11 pada keyboard untuk layar penuh.');
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                fullscreenLabel.textContent = 'Keluar Layar Penuh';
+            } else {
+                fullscreenLabel.textContent = 'Layar Penuh';
+            }
+        });
+
+        /* ==========================================================================
+           NOTIFIKASI TOAST & UTILITAS MODAL
+           ========================================================================== */
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+
+        function openModal(titleHtml, bodyHtml) {
+            modalTitle.innerHTML = titleHtml;
+            modalBody.innerHTML = bodyHtml;
+            modalBackdrop.classList.add('active');
+        }
+
+        function closeModal() {
+            modalBackdrop.classList.remove('active');
+        }
+
+        function closeModalOnBackdrop(e) {
+            if (e.target === modalBackdrop) {
+                closeModal();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalBackdrop.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        function handleCardKey(e, callback) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                callback();
+            }
+        }
+
+        function launchTarget(url, label) {
+            showToast(`Membuka ${label}...`);
+            if (url.startsWith('http://') || url.startsWith('https://')) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } else {
+                // Protokol aplikasi desktop Windows (ms-word:, ms-excel:, dll.)
+                window.location.href = url;
+            }
+        }
+
+        /* ==========================================================================
+           1. MENU INTERNET (GOOGLE CHROME)
+           ========================================================================== */
+        function openInternetMenu() {
+            const title = `
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
+                    <line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+                    <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+                </svg>
+                <span>Menu Internet &amp; Google Chrome</span>
+            `;
+
+            const body = `
+                <div class="info-banner">
+                    Pilih layanan peramban di bawah ini. Jika halaman ini sudah terbuka di Google Chrome, klik tombol utama untuk membuka tab baru.
+                </div>
+                <div class="sub-grid">
+                    <button class="sub-item-btn" onclick="launchTarget('${escapeHtml(labConfig.chromeUrl)}', 'Google Chrome / Pencarian')">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
+                            <line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+                            <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+                        </svg>
+                        <div class="sub-item-title">Google Chrome (Search)</div>
+                        <div class="sub-item-sub">${escapeHtml(labConfig.chromeUrl)}</div>
+                    </button>
+
+                    <button class="sub-item-btn" onclick="launchTarget('${escapeHtml(labConfig.portalBelajarUrl)}', 'Portal Rumah Belajar')">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        <div class="sub-item-title">Portal Sumber Belajar</div>
+                        <div class="sub-item-sub">${escapeHtml(labConfig.portalBelajarUrl)}</div>
+                    </button>
+
+                    <button class="sub-item-btn" onclick="launchTarget('googlechrome://', 'Aplikasi Desktop Google Chrome')">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                        <div class="sub-item-title">Panggil Chrome Desktop</div>
+                        <div class="sub-item-sub">Buka jendela aplikasi Chrome</div>
+                    </button>
+                </div>
+            `;
+            openModal(title, body);
+        }
+
+        /* ==========================================================================
+           2. MENU MICROSOFT OFFICE
+           ========================================================================== */
+        function openOfficeModal() {
+            const title = `
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <span>Microsoft Office Suite</span>
+            `;
+
+            const body = `
+                <div class="info-banner">
+                    Klik aplikasi Microsoft Office di bawah ini untuk membukanya secara langsung di komputer laboratorium (Windows Desktop).
+                </div>
+                <div class="sub-grid">
+                    <button class="sub-item-btn" onclick="launchTarget('ms-word:', 'Microsoft Word')">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <path d="M8 13l1.5 5L11 14l1.5 4L14 13"/>
+                        </svg>
+                        <div class="sub-item-title">Microsoft Word</div>
+                        <div class="sub-item-sub">Pengolah Kata &amp; Dokumen</div>
+                    </button>
+
+                    <button class="sub-item-btn" onclick="launchTarget('ms-excel:', 'Microsoft Excel')">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <line x1="3" y1="9" x2="21" y2="9"/>
+                            <line x1="3" y1="15" x2="21" y2="15"/>
+                            <line x1="9" y1="3" x2="9" y2="21"/>
+                            <line x1="15" y1="3" x2="15" y2="21"/>
+                        </svg>
+                        <div class="sub-item-title">Microsoft Excel</div>
+                        <div class="sub-item-sub">Pengolah Angka &amp; Tabel</div>
+                    </button>
+
+                    <button class="sub-item-btn" onclick="launchTarget('ms-powerpoint:', 'Microsoft PowerPoint')">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        <div class="sub-item-title">Microsoft PowerPoint</div>
+                        <div class="sub-item-sub">Media Presentasi</div>
+                    </button>
+                </div>
+                <div class="divider"></div>
+                <div style="text-align: center;">
+                    <button class="icon-btn" style="margin: 0 auto;" onclick="launchTarget('https://www.office.com', 'Microsoft 365 Web')">
+                        Buka Microsoft Office Versi Web (Alternatif Online)
+                    </button>
+                </div>
+            `;
+            openModal(title, body);
+        }
+
+        /* ==========================================================================
+           3. MENU APLIKASI INFORMATIKA (DINAMIS + TAMBAH APLIKASI)
+           ========================================================================== */
+        function openAplikasiModal() {
+            const title = `
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+                <span>Aplikasi Pembelajaran &amp; Praktik</span>
+            `;
+
+            const appCardsHtml = labConfig.apps.map((app, index) => `
+                <div class="sub-item-btn" onclick="launchTarget('${escapeHtml(app.url)}', '${escapeHtml(app.name)}')">
+                    <button class="delete-app-badge" title="Hapus item" onclick="event.stopPropagation(); removeAppItem(${index})">&times;</button>
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                        <polyline points="2 17 12 22 22 17"/>
+                        <polyline points="2 12 12 17 22 12"/>
+                    </svg>
+                    <div class="sub-item-title">${escapeHtml(app.name)}</div>
+                    <div class="sub-item-sub">${escapeHtml(app.desc)}</div>
+                </div>
+            `).join('');
+
+            const body = `
+                <div class="sub-grid">
+                    ${appCardsHtml}
+                </div>
+                <div class="divider"></div>
+                <form onsubmit="addNewApp(event)">
+                    <div style="font-weight: 700; margin-bottom: 10px; color: var(--accent-emerald);">+ Tambah Pintasan Aplikasi Baru</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                        <input type="text" id="new-app-name" class="form-input" placeholder="Nama Aplikasi (mis. Arduino IDE)" required>
+                        <input type="text" id="new-app-desc" class="form-input" placeholder="Keterangan Singkat" required>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="new-app-url" class="form-input" placeholder="URL Web atau Protokol (https://...)" required>
+                        <button type="submit" class="btn-primary" style="white-space: nowrap;">Tambah</button>
+                    </div>
+                </form>
+            `;
+            openModal(title, body);
+        }
+
+        function addNewApp(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-app-name').value.trim();
+            const desc = document.getElementById('new-app-desc').value.trim();
+            const url = document.getElementById('new-app-url').value.trim();
+            if (!name || !url) return;
+
+            labConfig.apps.push({ id: 'app-' + Date.now(), name, desc, url });
+            saveConfig();
+            showToast(`Aplikasi "${name}" berhasil ditambahkan.`);
+            openAplikasiModal();
+        }
+
+        function removeAppItem(index) {
+            const removed = labConfig.apps.splice(index, 1);
+            saveConfig();
+            showToast(`Aplikasi "${removed[0].name}" dihapus.`);
+            openAplikasiModal();
+        }
+
+        /* ==========================================================================
+           4. MENU ASSESMEN / UJIAN
+           ========================================================================== */
+        function openAssesmenModal() {
+            const title = `
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2">
+                    <path d="M9 11l3 3L22 4"/>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                <span>Portal Assesmen &amp; Ujian Siswa</span>
+            `;
+
+            const asmCardsHtml = labConfig.assesmens.map((asm, index) => `
+                <div class="sub-item-btn" onclick="launchTarget('${escapeHtml(asm.url)}', '${escapeHtml(asm.name)}')">
+                    <button class="delete-app-badge" title="Hapus tautan" onclick="event.stopPropagation(); removeAssesmenItem(${index})">&times;</button>
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M9 15l2 2 4-4"/>
+                    </svg>
+                    <div class="sub-item-title">${escapeHtml(asm.name)}</div>
+                    <div class="sub-item-sub">${escapeHtml(asm.url)}</div>
+                </div>
+            `).join('');
+
+            const body = `
+                <div class="info-banner">
+                    Pastikan koneksi jaringan lokal atau internet aktif sebelum membuka laman Assesmen/Ujian.
+                </div>
+                <div class="sub-grid">
+                    ${asmCardsHtml}
+                </div>
+                <div class="divider"></div>
+                <form onsubmit="addNewAssesmen(event)">
+                    <div style="font-weight: 700; margin-bottom: 10px; color: #c084fc;">+ Tambah Tautan Assesmen / Server CBT</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                        <input type="text" id="new-asm-name" class="form-input" placeholder="Nama Assesmen (mis. PTS Informatika)" required>
+                        <input type="text" id="new-asm-desc" class="form-input" placeholder="Kelas / Keterangan" required>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="new-asm-url" class="form-input" placeholder="Alamat URL Server / Form (http://...)" required>
+                        <button type="submit" class="btn-primary" style="white-space: nowrap;">Simpan Link</button>
+                    </div>
+                </form>
+            `;
+            openModal(title, body);
+        }
+
+        function addNewAssesmen(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-asm-name').value.trim();
+            const desc = document.getElementById('new-asm-desc').value.trim();
+            const url = document.getElementById('new-asm-url').value.trim();
+            if (!name || !url) return;
+
+            labConfig.assesmens.push({ id: 'asm-' + Date.now(), name, desc, url });
+            saveConfig();
+            showToast(`Tautan Assesmen "${name}" tersimpan.`);
+            openAssesmenModal();
+        }
+
+        function removeAssesmenItem(index) {
+            const removed = labConfig.assesmens.splice(index, 1);
+            saveConfig();
+            showToast(`Tautan "${removed[0].name}" dihapus.`);
+            openAssesmenModal();
+        }
+
+        /* ==========================================================================
+           PENGATURAN GURU (KUSTOMISASI URL DEFAULT & RESET)
+           ========================================================================== */
+        document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+
+        function openSettingsModal() {
+            const title = `
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span>Pengaturan Launcher Lab (Admin / Guru)</span>
+            `;
+
+            const body = `
+                <div class="info-banner">
+                    Pengaturan ini tersimpan otomatis di komputer lokal ini (<code>localStorage</code>). Untuk menjadikan halaman ini terbuka otomatis saat Windows menyala, masukkan file HTML ini ke folder <code>shell:startup</code> atau atur sebagai <strong>Homepage / Startup Page</strong> di Google Chrome.
+                </div>
+                <form onsubmit="saveGeneralSettings(event)">
+                    <div class="form-group">
+                        <label class="form-label">URL Utama Google Chrome / Pencarian</label>
+                        <input type="text" id="cfg-chrome" class="form-input" value="${escapeHtml(labConfig.chromeUrl)}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">URL Portal Sumber Belajar</label>
+                        <input type="text" id="cfg-portal" class="form-input" value="${escapeHtml(labConfig.portalBelajarUrl)}" required>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px;">
+                        <button type="button" class="btn-danger" onclick="resetDefaultSettings()">Reset Pengaturan Awal</button>
+                        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            `;
+            openModal(title, body);
+        }
+
+        function saveGeneralSettings(e) {
+            e.preventDefault();
+            labConfig.chromeUrl = document.getElementById('cfg-chrome').value.trim();
+            labConfig.portalBelajarUrl = document.getElementById('cfg-portal').value.trim();
+            saveConfig();
+            showToast('Pengaturan launcher berhasil disimpan!');
+            closeModal();
+        }
+
+        function resetDefaultSettings() {
+            labConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+            saveConfig();
+            showToast('Semua pengaturan dikembalikan ke standar awal.');
+            closeModal();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /* ==========================================================================
+           ANIMASI LATAR BELAKANG PARTIKEL JARINGAN KOMPUTER (CANVAS)
+           ========================================================================== */
+        const canvas = document.getElementById('tech-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(Math.floor((canvas.width * canvas.height) / 22000), 65);
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    radius: Math.random() * 2 + 1
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dx = p.x - p2.x;
+                    const dy = p.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 140) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.14 * (1 - dist / 140)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
